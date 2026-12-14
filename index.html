@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopfwerk – Detailplan MVP</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#5e5d58;--line:#e3e0d8;--acc:#2f6f5e;--acc2:#e9f2ee;--warn:#8a5a00;--warnbg:#fff4dc;--code:#f2f0ea}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--mut:#a3a199;--line:#34332f;--acc:#7cc4ad;--acc2:#1d2b26;--warn:#f0c060;--warnbg:#2e2614;--code:#1f1f1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:32px 24px}
+nav{position:sticky;top:24px;align-self:start;font-size:14px}
+nav a{display:block;color:var(--mut);text-decoration:none;padding:3px 0}
+nav a:hover{color:var(--acc)}
+h1{font-size:32px;line-height:1.2;margin:0 0 4px}
+h2{font-size:22px;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:24px 0 8px}
+.sub{color:var(--mut);margin:0 0 24px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;font-size:13.5px;line-height:1.5}
+pre code{background:none;padding:0}
+.box{background:var(--acc2);border-left:4px solid var(--acc);padding:12px 16px;border-radius:6px;margin:12px 0}
+.warn{background:var(--warnbg);border-left-color:var(--warn)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.p1{border-color:var(--acc);color:var(--acc)}
+ol.ms>li{margin-bottom:14px}
+ul{padding-left:22px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}nav{position:static;columns:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Inhalt">
+<strong>Inhalt</strong>
+<a href="#ziel">1 Ziel und Abnahme</a>
+<a href="#entscheide">2 Entscheidungen</a>
+<a href="#stack">3 Technik-Stack</a>
+<a href="#struktur">4 Repo-Struktur</a>
+<a href="#typen">5 Kern-Datentypen</a>
+<a href="#methoden">6 Methodenkatalog</a>
+<a href="#generator">7 Aufgaben-Generator</a>
+<a href="#lektion">8 Lektions-Loop</a>
+<a href="#engine">9 Lern-Engine</a>
+<a href="#diagnose">10 Fehlerdiagnose</a>
+<a href="#ui">11 Bildschirme</a>
+<a href="#daten">12 Datenhaltung</a>
+<a href="#tests">13 Tests</a>
+<a href="#meilensteine">14 Meilensteine</a>
+<a href="#risiken">15 Risiken</a>
+<a href="#offen">16 Offene Fragen</a>
+</nav>
+<main>
+<h1>Kopfwerk – Detailplan MVP</h1>
+<p class="sub">Stand 14.12.2026 · Grundlage: Konzept „Kopfwerk – Konzept für ein Kopfrechen-Game“ · Status: Entwurf zur Freigabe, noch kein Code</p>
+
+<div class="box"><strong>Kurz:</strong> Das MVP liefert die Welten 2 (Addition/Subtraktion) und 3 (Multiplikation) mit 14 Methoden, dem Lektions-Loop, dem Tagesmix mit FSRS-Wiederholung und einer einfachen Statistik. Es läuft als offline-fähige PWA auf Handy und PC, gehostet über GitHub Pages. Umsetzung in 6 Meilensteinen (M0–M5).</div>
+
+<h2 id="ziel">1 Ziel und Abnahme</h2>
+<p>Das MVP soll beweisen, dass der Kern-Loop (Lektion → Tagesmix → Wiederholung) täglich funktioniert und Spass macht. Alles, was diesen Beweis nicht braucht, kommt später.</p>
+<table>
+<tr><th>Abnahmekriterium</th><th>Wie geprüft</th></tr>
+<tr><td>Jede Methode liefert für 200 Zufallsaufgaben das richtige Resultat und einen Rechenweg, dessen Schritte einzeln stimmen</td><td>Automatischer Test in der CI (Abschnitt 13)</td></tr>
+<tr><td>14 Tage eigene Nutzung, 10–15 min/Tag</td><td>Statistik-Seite: Tage mit Sitzung, Dauer pro Sitzung</td></tr>
+<tr><td>Trefferquote und Tempo steigen messbar</td><td>Vergleich Woche 1 vs. Woche 2 pro Methode (Median-Zeit, Trefferquote)</td></tr>
+<tr><td>Läuft offline auf Handy und PC, Fortschritt bleibt erhalten</td><td>Manueller Test: Flugmodus, App neu laden; Export/Import der Daten</td></tr>
+</table>
+
+<h3>Nicht im MVP (bewusst weggelassen)</h3>
+<ul>
+<li>Welten 1, 4–8, Formel-Trainer, Labor-Fälle</li>
+<li>Modi „Welche Methode?“, Blitzrunde, Überschlag, Fehler-Detektiv, Weltprüfung (Welt 3 ist im MVP direkt offen)</li>
+<li>Spielwelt/Story, Figur „Pip“, Erfolge, Meisterschaftsringe Gold, Freundesliga, Sync, Konten</li>
+<li>Elo-Schwierigkeitsmodell: im MVP ersetzt durch feste Stufen pro Methode (Abschnitt 7)</li>
+</ul>
+
+<h2 id="entscheide">2 Entscheidungen</h2>
+<table>
+<tr><th>Thema</th><th>Entscheidung</th><th>Status</th></tr>
+<tr><td>Code-Ablage</td><td>Privates GitHub-Repo</td><td><span class="tag p1">entschieden</span></td></tr>
+<tr><td>Vorgehen</td><td>Erst Detailplanung fertig, dann Code</td><td><span class="tag p1">entschieden</span></td></tr>
+<tr><td>Plattform</td><td>PWA (Browser, installierbar auf Handy und PC), keine Desktop-App</td><td><span class="tag">Vorschlag</span></td></tr>
+<tr><td>Hosting</td><td>GitHub Pages, Deployment per GitHub Actions bei jedem Push auf <code>main</code></td><td><span class="tag">Vorschlag</span></td></tr>
+<tr><td>Freundesliga</td><td>Nicht im MVP; Entscheid frühestens nach der 14-Tage-Nutzung</td><td><span class="tag">Vorschlag</span></td></tr>
+<tr><td>Trefferziel / Tagesmix</td><td>80 % Ziel, Mix 60/25/15 als Startwerte, in den Einstellungen änderbar</td><td><span class="tag">Vorschlag</span></td></tr>
+<tr><td>Sprache</td><td>Oberfläche Deutsch (Schweiz, „ss“), Code-Bezeichner Deutsch wie im Konzept (<code>passt</code>, <code>loese</code>, <code>aufwand</code>)</td><td><span class="tag">Vorschlag</span></td></tr>
+</table>
+
+<h2 id="stack">3 Technik-Stack</h2>
+<table>
+<tr><th>Bereich</th><th>Wahl</th><th>Warum</th></tr>
+<tr><td>Sprache</td><td>TypeScript (strict)</td><td>Typen für Methoden-Schnittstelle und Datenmodell</td></tr>
+<tr><td>Build</td><td>Vite</td><td>Schnell, Standard für kleine Web-Apps</td></tr>
+<tr><td>Oberfläche</td><td>Preact + Signals</td><td>Klein (~4 KB), React-ähnlich, genug für ~10 Bildschirme</td></tr>
+<tr><td>PWA / Offline</td><td><code>vite-plugin-pwa</code> (Service Worker, Manifest)</td><td>Offline und Installierbarkeit ohne Eigenbau</td></tr>
+<tr><td>Wiederholung</td><td><code>ts-fsrs</code> (aktuell 5.x)</td><td>Offizielle TS-Umsetzung von FSRS, wie im Konzept gefordert</td></tr>
+<tr><td>Speicher</td><td>IndexedDB über <code>idb</code> (kleiner Wrapper)</td><td>Strukturierte Daten offline, kein Server</td></tr>
+<tr><td>Arithmetik</td><td>Ganzzahlen (JS <code>number</code>, mit Prüfung <code>Number.isSafeInteger</code>)</td><td>Welten 2+3 brauchen nur ganze Zahlen. Brüche/Dezimal (z. B. Bruch-Klasse) erst ab Welt 4</td></tr>
+<tr><td>Tests</td><td>Vitest (Einheit + Zufallstests), Playwright (1 Smoke-Test)</td><td>Vitest läuft direkt mit Vite</td></tr>
+<tr><td>Grafik</td><td>Inline-SVG-Komponenten</td><td>Zahlenstrahl und Flächenmodell ohne Grafik-Bibliothek</td></tr>
+</table>
+<p>Versionen werden beim Aufsetzen (M0) auf den jeweils aktuellen Stand festgelegt.</p>
+
+<h2 id="struktur">4 Repo-Struktur</h2>
+<p>Vier Schichten wie im Konzept; jede importiert nur aus der Schicht darunter.</p>
+<pre><code>kopfwerk/
+├─ src/
+│  ├─ kern/            # Schicht Daten/Mathe: Aufgabe, Schritt, Zufall (seedbar)
+│  ├─ methoden/        # eine Datei pro Methode + registry.ts
+│  │  ├─ add/          # links-nach-rechts, kompensation, ergaenzen, verschieben, neuner
+│  │  └─ mult/         # zerlegen, kompensation, verdoppeln, mal5-25-125, mal11,
+│  │                   # mittelwert, quadrat5, basis100, ueberkreuz
+│  ├─ generator/       # Aufgaben je Methode und Stufe erzeugen
+│  ├─ diagnose/        # Fehlermuster aus falscher Antwort erkennen
+│  ├─ lernen/          # FSRS-Anbindung, Bewertung, Tagesmix, Fortschritt
+│  ├─ speicher/        # IndexedDB, Export/Import
+│  ├─ inhalt/          # JSON: Welten, Lektionen (Rätsel, Texte, Beispiele)
+│  └─ ui/              # Bildschirme, Ziffernblock, Rechenweg-Karte, SVG-Modelle
+├─ tests/              # methoden.prop.test.ts, diagnose.test.ts, e2e/smoke.spec.ts
+├─ .github/workflows/  # ci.yml (Tests), deploy.yml (GitHub Pages)
+└─ docs/plan/index.html  # dieser Plan
+</code></pre>
+
+<h2 id="typen">5 Kern-Datentypen</h2>
+<pre><code>type Op = '+' | '-' | '×';
+
+interface Aufgabe {
+  a: number; b: number; op: Op;   // MVP: zwei Operanden, ganze Zahlen
+}
+
+interface Schritt {
+  text: string;                   // "Mittelwert (47 + 53) / 2 = 50, Abstand 3"
+  ausdruck?: string;              // maschinenlesbar, z. B. "50*50" (für Prüfung)
+  wert?: number;                  // Zwischenergebnis, wird im Test nachgerechnet
+  luecke?: boolean;               // darf beim Fading als Lücke erscheinen
+}
+
+interface Methode {
+  id: string;                     // "mult.mittelwert"
+  welt: 2 | 3;
+  name: string;                   // "Um den Mittelwert"
+  passt(x: Aufgabe): boolean;
+  loese(x: Aufgabe): Schritt[];   // letzter Schritt.wert = Resultat
+  aufwand(x: Aufgabe): number;    // Anzahl Teilrechnungen, gewichtet
+  stufen: Stufe[];                // Generator-Parameter, aufsteigend schwer
+}
+
+interface Stufe { a: [number, number]; b: [number, number]; extra?: object }
+
+interface SkillStand {            // pro Methode, gespeichert
+  methodeId: string;
+  phase: 'neu' | 'lektion' | 'wiederholung';
+  stufe: number;
+  fsrs: Card;                     // ts-fsrs-Karte (fällig, Stabilität, …)
+  versuche: number; richtig: number;
+}
+
+interface Versuch {               // jede beantwortete Aufgabe, für Statistik
+  zeit: string; methodeId: string; aufgabe: Aufgabe;
+  antwort: number; richtig: boolean; ms: number;
+  hinweise: 0 | 1 | 2 | 3; modus: 'lektion' | 'tagesmix';
+  diagnose?: string;
+}</code></pre>
+<p><strong>Warum <code>wert</code> pro Schritt:</strong> Der Test rechnet jeden Zwischenschritt nach, nicht nur das Endresultat. So fallen falsche Rechenwege auf, die zufällig beim richtigen Ergebnis landen.</p>
+
+<h2 id="methoden">6 Methodenkatalog MVP</h2>
+<p>14 Methoden aus dem Konzept. <span class="tag p1">P1</span> = zuerst umsetzen (Kern-Loop testbar), <span class="tag">P2</span> = danach.</p>
+<h3>Welt 2 – Addition und Subtraktion</h3>
+<table>
+<tr><th>ID</th><th>Methode</th><th>passt, wenn</th><th>Stufen (Zahlbereich)</th><th></th></tr>
+<tr><td><code>add.links</code></td><td>Von links nach rechts</td><td>op = +</td><td>2+2-stellig → 3+3 → 4+3 mit Überträgen</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>add.kompensation</code></td><td>Kompensation</td><td>ein Operand liegt ≤ 3 unter einem Vielfachen von 10/100</td><td>x8/x9 + 2-stellig → 3-stellig</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>sub.ergaenzen</code></td><td>Ergänzen statt abziehen</td><td>op = −, a &gt; b</td><td>bis 100 → bis 1000 → runde Minuenden</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>sub.verschieben</code></td><td>Gleichsinnig verschieben</td><td>op = −, Subtrahend nahe einer runden Zahl</td><td>2-stellig → 3-stellig</td><td><span class="tag">P2</span></td></tr>
+<tr><td><code>sub.neuner</code></td><td>Neunerkomplement</td><td>op = −, a = 10ⁿ</td><td>100 − x → 1000 − x → 10 000 − x</td><td><span class="tag">P2</span></td></tr>
+</table>
+<h3>Welt 3 – Multiplikation</h3>
+<table>
+<tr><th>ID</th><th>Methode</th><th>passt, wenn</th><th>Stufen</th><th></th></tr>
+<tr><td><code>mult.zerlegen</code></td><td>Zerlegen</td><td>immer</td><td>1×2-stellig → 1×3 → 2×2</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>mult.kompensation</code></td><td>Kompensation</td><td>ein Faktor ≤ 2 unter rundem Wert</td><td>49×6 → 98×7 → 199×4</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>mult.verdoppeln</code></td><td>Verdoppeln und Halbieren</td><td>ein Faktor gerade, anderer wird dadurch rund</td><td>16×25, 14×35 …</td><td><span class="tag">P2</span></td></tr>
+<tr><td><code>mult.5_25_125</code></td><td>×5, ×25, ×125</td><td>ein Faktor ∈ {5, 25, 125}</td><td>×5 → ×25 → ×125</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>mult.11</code></td><td>×11</td><td>ein Faktor = 11, anderer 2-stellig</td><td>ohne Übertrag → mit Übertrag</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>mult.mittelwert</code></td><td>Um den Mittelwert</td><td>a + b gerade, Mittelwert rund (Vielfaches von 10 oder 5)</td><td>Abstand 1–3 → 4–9</td><td><span class="tag p1">P1</span></td></tr>
+<tr><td><code>mult.quadrat5</code></td><td>Quadrat auf 5</td><td>a = b, Endziffer 5</td><td>15²–95² → 105²–195²</td><td><span class="tag">P2</span></td></tr>
+<tr><td><code>mult.basis100</code></td><td>Basis 100</td><td>beide Faktoren 88–112</td><td>beide unter 100 → gemischt</td><td><span class="tag">P2</span></td></tr>
+<tr><td><code>mult.ueberkreuz</code></td><td>Über-Kreuz</td><td>beide 2-stellig</td><td>ohne Übertrag → mit Übertrag</td><td><span class="tag">P2</span></td></tr>
+</table>
+<p><strong>Andere Wege:</strong> Nach jeder Aufgabe zeigt die App bis zu zwei weitere Methoden, deren <code>passt()</code> wahr ist, sortiert nach <code>aufwand()</code>. <code>mult.zerlegen</code> und <code>add.links</code> passen immer und dienen als Rückfallweg.</p>
+
+<h2 id="generator">7 Aufgaben-Generator und Schwierigkeit</h2>
+<ul>
+<li>Pro Methode und Stufe erzeugt der Generator Aufgaben, bei denen <code>passt()</code> sicher gilt (erzeugen, prüfen, sonst neu ziehen; max. 50 Versuche, danach Fehler im Test).</li>
+<li>Zufall mit Seed (z. B. mulberry32), damit Tests und Fehlerberichte reproduzierbar sind.</li>
+<li>Keine Wiederholung derselben Aufgabe innerhalb von 7 Tagen (Prüfung gegen die letzten Versuche).</li>
+<li><strong>Stufe statt Elo im MVP:</strong> Stufe +1 nach 5 richtigen ohne Hinweis in Folge, Stufe −1 nach 2 Fehlern in Folge. Das hält die Trefferquote grob bei 80 %. <em>Elo pro Vorlage kommt mit Welt 4, wenn genug eigene Daten vorliegen.</em></li>
+<li>Zielzeit pro Stufe erst aktiv, wenn die Methode ≥ 90 % Treffer hat (für die Bewertung „Leicht“).</li>
+</ul>
+
+<h2 id="lektion">8 Lektions-Loop</h2>
+<p>Jede Methode hat eine Lektion als JSON-Datei in <code>src/inhalt/lektionen/</code>. Die Zahlen für Vorgerechnet, Lücken und Frei kommen aus dem Generator; nur Rätsel und Texte sind von Hand geschrieben.</p>
+<table>
+<tr><th>Phase</th><th>Inhalt</th><th>Weiter, wenn</th></tr>
+<tr><td>1 Rätsel</td><td>Feste Aufgabe, die ohne Methode mühsam ist (z. B. 49 × 51). Freie Antwort, falsch ist erlaubt.</td><td>eine Antwort abgegeben</td></tr>
+<tr><td>2 Entdecken</td><td>Interaktives SVG-Modell (Zahlenstrahl oder Flächenmodell), 1–3 Klick-/Zieh-Schritte mit kurzem Text</td><td>Modell durchgespielt</td></tr>
+<tr><td>3 Vorgerechnet</td><td>1 Beispiel, Schritte blenden einzeln ein; danach eine Warum-Frage (Auswahl aus 3)</td><td>Warum-Frage beantwortet</td></tr>
+<tr><td>4 Lücken</td><td>Rechenweg mit 1, dann 2, dann allen <code>luecke</code>-Schritten leer (Fading)</td><td>2 richtige in Folge pro Lückengrad</td></tr>
+<tr><td>5 Frei</td><td>Aufgaben ohne Hilfe, Hinweise abrufbar</td><td>3 von 4 richtig; sonst zurück zu Lücken</td></tr>
+<tr><td>6 Übergang</td><td>Methode bekommt eine FSRS-Karte und erscheint ab jetzt im Tagesmix</td><td>–</td></tr>
+</table>
+<p><strong>SVG-Modelle im MVP (nur 2 Bausteine):</strong> <code>Zahlenstrahl</code> (Ergänzen, Verschieben, Kompensation, Neunerkomplement) und <code>Flaechenmodell</code> (Zerlegen, Mittelwert, Quadrat auf 5, Basis 100, Über-Kreuz). Methoden ohne passendes Modell (×11, ×5/25/125, links nach rechts, Verdoppeln) zeigen in Phase 2 eine Schrittanimation statt eines Modells.</p>
+<p><strong>Lektion-JSON (Beispiel):</strong></p>
+<pre><code>{
+  "methodeId": "mult.mittelwert",
+  "raetsel": { "aufgabe": { "a": 49, "b": 51, "op": "×" } },
+  "entdecken": { "modell": "flaeche", "a": 49, "b": 51,
+                 "texte": ["Schneide den Streifen ab …", "Es fehlt genau 1 × 1."] },
+  "warum": { "frage": "Warum funktioniert das immer?",
+             "antworten": ["(a+b)(a−b) = a² − b²", "Weil 50 rund ist", "Zufall"],
+             "richtig": 0 }
+}</code></pre>
+
+<h2 id="engine">9 Lern-Engine</h2>
+<h3>FSRS-Bewertung (automatisch)</h3>
+<table>
+<tr><th>Ergebnis</th><th>Rating</th></tr>
+<tr><td>Falsch, oder Lösung angesehen (Hinweis 3)</td><td>Again</td></tr>
+<tr><td>Richtig mit Hinweis 1–2, oder &gt; 2 × Zielzeit</td><td>Hard</td></tr>
+<tr><td>Richtig ohne Hinweis</td><td>Good</td></tr>
+<tr><td>Richtig ohne Hinweis und unter Zielzeit (nur wenn Zielzeit aktiv)</td><td>Easy</td></tr>
+</table>
+<p>Eine FSRS-Karte pro <em>Methode</em> (nicht pro Aufgabe), Zielbehalten 90 %. Pro Sitzung wird eine Karte höchstens einmal bewertet (erste Aufgabe zählt), weitere Aufgaben derselben Methode zählen nur für Statistik und Stufe.</p>
+<h3>Tagesmix-Algorithmus</h3>
+<ol>
+<li>Sitzungsgrösse: 20 Aufgaben (≈ 10–12 min), einstellbar.</li>
+<li>Fällige Methoden (FSRS <code>due ≤ jetzt</code>) füllen ~60 % (12 Aufgaben), Älteste zuerst.</li>
+<li>~25 % (5 Aufgaben) gemischte Übung der Methoden der aktuellen Welt, schwächste Trefferquote zuerst.</li>
+<li>~15 %: Sind alle Fälligen erledigt, wird die nächste Lektion angeboten (höchstens 1 pro Tag).</li>
+<li>Zu wenig Fällige → Rest mit gemischter Übung auffüllen. Reihenfolge mischen, nie zwei Aufgaben derselben Methode direkt hintereinander.</li>
+</ol>
+<h3>Hinweise (vor der Antwort)</h3>
+<p>Taste <kbd>H</kbd> oder Knopf: 1 = Name der Methode, 2 = erster Schritt, 3 = ganzer Weg mit anderen Zahlen. Kein Abzug ausser im Rating.</p>
+<h3>Ablauf einer Aufgabe</h3>
+<p>Aufgabe → eigener Ziffernblock (2 Merk-Chips in Lektion und Stufe 1) → Antwort → Rechenweg (immer) + „Andere Wege“ → bei Fehler: Diagnose + sofort ähnliche Aufgabe → erst jetzt Rechner-Knopf.</p>
+
+<h2 id="diagnose">10 Fehlerdiagnose MVP</h2>
+<p>Regeln werden in fester Reihenfolge geprüft, die erste passende gewinnt. Alles reine Funktionen, einzeln getestet.</p>
+<table>
+<tr><th>Muster</th><th>Erkennung (r = richtig, x = Antwort)</th><th>Meldung</th></tr>
+<tr><td>Stellenwert</td><td>x = r·10ᵏ oder r/10ᵏ</td><td>„Eine Stelle verrutscht – prüf die Grössenordnung.“</td></tr>
+<tr><td>Übertrag</td><td>|x − r| ∈ {10, 100, 1000}</td><td>„Übertrag vergessen oder doppelt gezählt.“</td></tr>
+<tr><td>Vorzeichen</td><td>x = −r</td><td>„Vorzeichen prüfen.“</td></tr>
+<tr><td>Falsche Operation</td><td>x = a+b, a−b oder a·b statt r</td><td>„Falsche Rechenart verwendet.“</td></tr>
+<tr><td>Kompensation falsch</td><td>x = r ± 2·d (d = Korrektur der Methode)</td><td>„Korrektur in die falsche Richtung.“</td></tr>
+<tr><td>Mittelwert-Fehler</td><td>x = m² + d² statt m² − d²</td><td>„Bei (a+b)(a−b) wird d² abgezogen.“</td></tr>
+<tr><td>Zahlendreher</td><td>Ziffern von x = Permutation von r</td><td>„Zahlendreher?“</td></tr>
+<tr><td>Sonst</td><td>–</td><td>keine Diagnose, nur Rechenweg</td></tr>
+</table>
+
+<h2 id="ui">11 Bildschirme MVP</h2>
+<table>
+<tr><th>Bildschirm</th><th>Inhalt</th></tr>
+<tr><td>Start</td><td>Grosser Knopf „Tagesmix starten“ (Anzahl fällige), Wochenziel (Tage x/5), Weiter mit Lektion</td></tr>
+<tr><td>Welten</td><td>Welt 2 und 3 als Liste der Methoden mit Status (neu / in Lektion / Bronze / Silber ≥ 90 %)</td></tr>
+<tr><td>Lektion</td><td>Die 6 Phasen, eine pro Bildschirm, Fortschrittsbalken oben</td></tr>
+<tr><td>Aufgabe</td><td>Aufgabe gross, Ziffernblock unten, Hinweis-Knopf, Merk-Chips</td></tr>
+<tr><td>Rechenweg</td><td>Schrittkarten, Methode benannt, „Andere Wege“, Diagnose, Rechner-Knopf, Weiter</td></tr>
+<tr><td>Statistik</td><td>Pro Methode: Trefferquote, Median-Zeit, Trend 7 Tage; Sitzungstage im Kalender</td></tr>
+<tr><td>Einstellungen</td><td>Sitzungsgrösse, Mix-Anteile, Trefferziel, Hell/Dunkel, Export/Import, Daten löschen</td></tr>
+</table>
+<p><strong>Bedienung:</strong> Mobil zuerst. Tastatur am PC: Ziffern, <kbd>Enter</kbd>, <kbd>Backspace</kbd>, <kbd>H</kbd> Hinweis, <kbd>Esc</kbd> Abbrechen. Farbe nie allein (✓/✗ zusätzlich). Hell- und Dunkelmodus über <code>prefers-color-scheme</code>.</p>
+
+<h2 id="daten">12 Datenhaltung</h2>
+<table>
+<tr><th>IndexedDB-Store</th><th>Schlüssel</th><th>Inhalt</th></tr>
+<tr><td><code>skills</code></td><td>methodeId</td><td>SkillStand (Phase, Stufe, FSRS-Karte, Zähler)</td></tr>
+<tr><td><code>versuche</code></td><td>auto, Index auf methodeId und zeit</td><td>Versuch (für Statistik und Diagnose-Auswertung)</td></tr>
+<tr><td><code>sitzungen</code></td><td>Datum</td><td>Start, Ende, Anzahl Aufgaben, Modus</td></tr>
+<tr><td><code>einstellungen</code></td><td>„app“</td><td>Werte aus dem Einstellungen-Bildschirm</td></tr>
+<tr><td><code>meta</code></td><td>„schema“</td><td>Schema-Version für spätere Migrationen</td></tr>
+</table>
+<div class="box warn"><strong>Datenverlust vermeiden:</strong> Browser können IndexedDB löschen (v. a. Safari nach 7 Tagen ohne Besuch, wenn nicht als App installiert). Deshalb: <code>navigator.storage.persist()</code> anfragen, App auf dem Handy zum Home-Bildschirm hinzufügen, und Export/Import als JSON-Datei im MVP. Wöchentlicher Hinweis „Sicherung exportieren“.</div>
+
+<h2 id="tests">13 Tests</h2>
+<table>
+<tr><th>Test</th><th>Was</th><th>Wann</th></tr>
+<tr><td>Methoden-Zufallstest</td><td>Pro Methode und Stufe 200 Aufgaben (fester Seed + ein zufälliger Seed, der bei Fehler ausgegeben wird): <code>passt()</code> wahr, letzter Schritt = direkte Rechnung, jeder Schritt mit <code>ausdruck</code> ergibt seinen <code>wert</code></td><td>jeder Push (CI)</td></tr>
+<tr><td>Grenzfälle</td><td>Pro Methode 3–5 feste Beispiele aus dem Konzept (z. B. 78 × 11 = 858, 1000 − 637 = 363)</td><td>CI</td></tr>
+<tr><td>Diagnose</td><td>Jede Regel mit einem Treffer- und einem Nicht-Treffer-Fall</td><td>CI</td></tr>
+<tr><td>Tagesmix</td><td>Anteile stimmen ±1, keine zwei gleichen Methoden direkt hintereinander, Lektion nur nach erledigten Fälligen</td><td>CI</td></tr>
+<tr><td>FSRS-Bewertung</td><td>Tabelle aus Abschnitt 9 als Testfälle</td><td>CI</td></tr>
+<tr><td>Speicher</td><td>Export → Import ergibt gleiche Daten (fake-indexeddb)</td><td>CI</td></tr>
+<tr><td>Smoke (Playwright)</td><td>App laden, Tagesmix starten, 1 Aufgabe lösen, Rechenweg sichtbar</td><td>CI</td></tr>
+</table>
+
+<h2 id="meilensteine">14 Meilensteine</h2>
+<ol class="ms">
+<li><strong>M0 – Repo und Gerüst</strong> (½ Tag): privates GitHub-Repo, Vite + TS + Preact, Vitest, CI-Workflow, Deployment auf GitHub Pages, leere PWA installierbar. <em>Fertig, wenn:</em> leere App unter der Pages-URL offline startet, CI grün.</li>
+<li><strong>M1 – Rechen-Kern</strong>: Typen, Seed-Zufall, Methoden-Registry, Generator, die 6 P1-Methoden von Welt 3 + 3 P1-Methoden von Welt 2, Zufallstest. <em>Fertig, wenn:</em> 9 Methoden × 200 Aufgaben grün.</li>
+<li><strong>M2 – Aufgabe und Rechenweg (UI)</strong>: Ziffernblock, Aufgabe-Bildschirm, Rechenweg-Karten, Andere Wege, Hinweise, Diagnose. Freies Üben einer gewählten Methode. <em>Fertig, wenn:</em> eine Methode lässt sich am Handy üben.</li>
+<li><strong>M3 – Lern-Engine und Speicher</strong>: IndexedDB, FSRS-Anbindung, Bewertung, Stufen, Tagesmix, Export/Import. <em>Fertig, wenn:</em> Tagesmix plant am nächsten Tag korrekt fällige Methoden.</li>
+<li><strong>M4 – Lektionen</strong>: Lektions-Loop, Zahlenstrahl- und Flächenmodell, Lektions-JSON für die 9 P1-Methoden. <em>Fertig, wenn:</em> neue Methode von Rätsel bis Tagesmix durchlaufbar.</li>
+<li><strong>M5 – Rest und Statistik</strong>: 5 P2-Methoden mit Lektionen, Statistik-Bildschirm, Einstellungen, Smoke-Test. <em>Fertig, wenn:</em> alle Abnahmekriterien ausser der 14-Tage-Nutzung erfüllt. Danach startet deine 14-Tage-Phase.</li>
+</ol>
+<p>Ab M3 ist die App schon täglich nutzbar (mit den P1-Methoden), du kannst also früher mit dem Testen beginnen.</p>
+
+<h2 id="risiken">15 Risiken</h2>
+<table>
+<tr><th>Risiko</th><th>Gegenmassnahme</th></tr>
+<tr><td>Datenverlust im Browser (Safari)</td><td>persist(), Installation als App, Export/Import (Abschnitt 12)</td></tr>
+<tr><td>Lektionen sind aufwendig zu schreiben (Rätsel, Texte, Modelle)</td><td>Nur 2 SVG-Bausteine; Zahlen generiert; Texte kurz halten. P1-Methoden zuerst</td></tr>
+<tr><td>„passt“-Bedingungen zu eng → Generator findet keine Aufgabe</td><td>Generator erzeugt gezielt aus Methodenstruktur (z. B. Mittelwert ± d), nicht blind; Test bricht nach 50 Versuchen</td></tr>
+<tr><td>Eine FSRS-Karte pro Methode ist grob</td><td>Für Methoden reicht das; Fakten-Karten (Quadrate, Konstanten) kommen ab Welt 5/8 mit eigener Karte pro Fakt</td></tr>
+<tr><td>Startwerte (80 %, 60/25/15, 20 Aufgaben) passen nicht</td><td>In Einstellungen änderbar, nach Woche 1 anhand der Statistik anpassen</td></tr>
+</table>
+
+<h2 id="offen">16 Offene Fragen an dich</h2>
+<ol>
+<li>PWA + GitHub Pages ok? (Repo privat, die Seite selbst wäre über die Pages-URL öffentlich erreichbar, enthält aber keine persönlichen Daten. GitHub Pages aus privaten Repos braucht ein kostenpflichtiges GitHub-Konto; Alternative: Cloudflare Pages oder Netlify, beide gratis.)</li>
+<li>Preact ok, oder hast du eine Vorliebe (z. B. React, Svelte, Vanilla)?</li>
+<li>Reihenfolge P1/P2 der Methoden passend, oder fehlt dir eine Methode im MVP?</li>
+<li>Sitzungsgrösse 20 Aufgaben als Start ok?</li>
+<li>Repo-Name: Vorschlag <code>kopfwerk</code>.</li>
+</ol>
+</main>
+</div>
+</body>
+</html>
