@@ -2,7 +2,7 @@
 
 Ein Lernspiel, das die **Methoden** hinter dem Kopfrechnen lehrt, nicht nur Drill. 10–15 Minuten pro Tag, offline, auf Handy und PC.
 
-> Status: Planung abgeschlossen, Code in Arbeit (MVP). Detailplan: [`docs/plan/index.html`](docs/plan/index.html)
+> Status: MVP spielbar (Welten 2 und 3). Das ganze Spiel ist eine einzige Datei: `index.html`. Detailplan: [`docs/plan/index.html`](docs/plan/index.html)
 
 ## Idee
 
@@ -34,11 +34,11 @@ Rätsel → Entdecken (interaktives Modell) → Vorgerechnet → Lücken füllen
 - Welten 2 und 3 mit 14 Methoden (z. B. Kompensation, Ergänzen, ×11, Um den Mittelwert, Basis 100)
 - Lektions-Loop, Tagesmix (60 % Wiederholung / 25 % Übung / 15 % neu)
 - Rechenweg-Generator, Fehlerdiagnose, einfache Statistik
-- Offline-PWA, Fortschritt lokal in IndexedDB, Export/Import als JSON
+- Eine einzige HTML-Datei ohne Server, Fortschritt lokal in IndexedDB, Export/Import als JSON
 
 ## Technik
 
-TypeScript · Vite · Preact · vite-plugin-pwa · ts-fsrs · IndexedDB (idb) · Vitest · Playwright
+TypeScript · Vite (Build zu einer Datei mit vite-plugin-singlefile) · Preact · ts-fsrs · IndexedDB (idb) · Vitest
 
 Jede Methode ist ein Modul mit derselben Schnittstelle:
 
@@ -75,8 +75,10 @@ docs/plan/
 npm install
 npm run dev      # lokaler Server
 npm test         # Vitest
-npm run build    # Produktions-Build
+npm run build    # erzeugt dist/index.html (alles in einer Datei)
 ```
+
+Spielen: `index.html` im Browser öffnen oder über GitHub Pages / Cloudflare Pages ausliefern.
 
 ## Roadmap
 
